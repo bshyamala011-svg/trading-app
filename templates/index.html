@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Auto Trader</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0b0f19;
+            color: #ffffff;
+            margin: 0;
+            padding: 12px;
+        }
+        .card {
+            background: #161e2e;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #232f48;
+        }
+        h2, h3 {
+            color: #38bdf8;
+            margin-top: 0;
+        }
+        label {
+            font-size: 12px;
+            color: #cbd5e1;
+            display: block;
+            margin-top: 8px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 4px;
+            background: #0b0f19;
+            border: 1px solid #334155;
+            color: #ffffff;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .btn-start {
+            width: 100%;
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+        .btn-stop {
+            width: 100%;
+            background: linear-gradient(90deg, #dc2626, #ef4444);
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            font-weight: bold;
+            border-radius: 6px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+        .btn-save {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 8px;
+            width: 100%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 11px;
+        }
+        th, td {
+            border: 1px solid #232f48;
+            padding: 6px;
+            text-align: center;
+        }
+        th {
+            background-color: #0b0f19;
+            color: #38bdf8;
+        }
+        .status-badge {
+            text-align: center;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+        .active {
+            background-color: #14532d;
+            color: #4ade80;
+            border: 1px solid #22c55e;
+        }
+        .inactive {
+            background-color: #450a0a;
+            color: #f87171;
+            border: 1px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2 style="font-size: 18px; text-align: center;">Master Auto Trader (API Manager)</h2>
+
+    {% if is_running %}
+        <div class="status-badge active">BOT RUNNING (Active Key: {{ config.key_name }})</div>
+    {% else %}
+        <div class="status-badge inactive">BOT IS STOPPED</div>
+    {% endif %}
+
+    <details style="margin-bottom: 15px; background: #0b0f19; padding: 10px; border-radius: 6px;">
+        <summary style="color: #38bdf8; font-size: 13px; cursor: pointer; font-weight: bold;">Save New API Key</summary>
+        <form method="POST" action="/save_key">
+            <label>Key Nickname</label>
+            <input type="text" name="key_name" placeholder="E.g. Delta Sandbox 1" required>
+            <label>API Key</label>
+            <input type="text" name="api_key" required autocomplete="off" spellcheck="false">
+            <label>API Secret</label>
+            <input type="text" name="secret_key" required autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn-save">Save API Key</button>
+        </form>
+    </details>
+
+    <form method="POST" action="/control">
+        <label>Select Saved API Key</label>
+        <select name="selected_key_id">
+            <option value="0">Paper Trading (No Real API Key)</option>
+            {% for k in saved_keys %}
+                <option value="{{ k[0] }}">{{ k[1] }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Leverage Setup</label>
+        <select name="leverage">
+            <option value="1x">1x Leverage</option>
+            <option value="5x">5x Leverage</option>
+            <option value="10x">10x Leverage</option>
+        </select>
+
+        <label>Crypto Pair</label>
+        <input type="text" name="symbol" value="{{ config.symbol }}" required>
+
+        <button type="submit" name="action" value="start" class="btn-start">Start Auto Scalping Bot</button>
+        <button type="submit" name="action" value="stop" class="btn-stop">Stop Bot</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3 style="font-size:14px;">Live Database Trade & Exit Log</h3>
+    {% if history %}
+        <table>
+            <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>Position</th>
+                <th>Mode</th>
+                <th>Status</th>
+            </tr>
+            {% for row in history %}
+            <tr>
+                <td>{{ row[1] }}</td>
+                <td><b>{{ row[2] }}</b></td>
+                <td>{{ row[4] }}</td>
+                <td style="font-size:9px;">{{ row[8] }}</td>
+                <td style="font-size:9px;">{{ row[7] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p style="font-size:12px; text-align:center;">இன்னும் பதிவுகள் எதுவும் இல்லை.</p>
+    {% endif %}
+</div>
+
+</body>
+</html>
